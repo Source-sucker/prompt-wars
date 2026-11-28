@@ -99,6 +99,7 @@ export default function Sidebar({
               <button
                 key={item.id}
                 onClick={() => onSelectView(item.id)}
+                aria-current={isActive ? "page" : undefined}
                 className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
                   isActive
                     ? "bg-indigo-600 text-white shadow-lg shadow-indigo-600/30"

@@ -4,91 +4,91 @@
       "clause_type": "registration_duration",
       "law": "Registration Act, 1908",
       "section_ref": "Section 17(1)(d)",
-      "plain_explanation": "Leases of immovable property from year to year or for any term exceeding one year require compulsory registration with sub-registrar. Unregistered leases exceeding 11 months cannot be admitted in court as evidence of the tenancy under Section 49.",
+      "plain_explanation": "Leases of immovable property from year to year, or for any term exceeding one year, or reserving a yearly rent, require compulsory registration with the sub-registrar. Unregistered leases exceeding 11 months cannot be admitted in court as evidence of the tenancy under Section 49 of the same Act.",
       "jurisdiction_scope": "national",
       "source_url": "https://www.indiacode.nic.in/handle/123456789/2275",
-      "last_verified": "2026-09-13"
+      "last_verified": "2026-11-28"
     },
     {
       "clause_type": "security_deposit",
       "law": "Model Tenancy Act, 2021",
-      "section_ref": "Section 13(1)",
-      "plain_explanation": "For residential premises, the security deposit to be paid by the tenant in advance shall not exceed two months' rent. (Applicable in states adopting the MTA framework).",
+      "section_ref": "Section 11(1)",
+      "plain_explanation": "The security deposit paid by the tenant in advance shall not exceed two months' rent in case of residential premises (and six months' rent for non-residential premises). Applicable in states and union territories adopting the MTA framework.",
       "jurisdiction_scope": "template_state_adoption",
-      "source_url": "https://mohua.gov.in/upload/uploadfiles/files/Model_Tenancy_Act_English.pdf",
-      "last_verified": "2026-09-13"
+      "source_url": "https://mohua.gov.in/static/uploads/2025/11/0e6aea16d11ed1a622f1de43ff3710b4.pdf",
+      "last_verified": "2026-11-28"
     },
     {
       "clause_type": "landlord_entry",
       "law": "Model Tenancy Act, 2021",
-      "section_ref": "Section 15(1)",
-      "plain_explanation": "Landlord or property manager must serve at least 24 hours' prior written notice to the tenant specifying the time and purpose before entry, which must take place only between 7:00 AM and 8:00 PM.",
+      "section_ref": "Section 17(1) & 17(2)",
+      "plain_explanation": "The landlord or property manager may enter rented premises only after serving a notice, in writing or through electronic mode, at least twenty-four hours before entry, stating the day, time and reason. Entry is prohibited between sunset and sunrise, except in emergencies such as flood, fire or earthquake.",
       "jurisdiction_scope": "template_state_adoption",
-      "source_url": "https://mohua.gov.in/upload/uploadfiles/files/Model_Tenancy_Act_English.pdf",
-      "last_verified": "2026-09-13"
+      "source_url": "https://mohua.gov.in/static/uploads/2025/11/0e6aea16d11ed1a622f1de43ff3710b4.pdf",
+      "last_verified": "2026-11-28"
     },
     {
       "clause_type": "notice_period",
       "law": "Transfer of Property Act, 1882",
       "section_ref": "Section 106",
-      "plain_explanation": "In absence of contract to the contrary, a residential lease is terminable with 15 days written notice. Standard equitable practice stipulates 30 days bilateral notice for residential leave-and-license agreements.",
+      "plain_explanation": "In absence of a contract to the contrary, a monthly residential tenancy is terminable by the lessor or lessee with fifteen days' written notice. Standard equitable practice stipulates 30 days bilateral notice for residential leave-and-license agreements.",
       "jurisdiction_scope": "national",
       "source_url": "https://www.indiacode.nic.in/handle/123456789/2338",
-      "last_verified": "2026-09-13"
+      "last_verified": "2026-11-28"
     },
     {
       "clause_type": "return_of_deposit",
       "law": "Model Tenancy Act, 2021",
-      "section_ref": "Section 13(2)",
-      "plain_explanation": "The security deposit shall be refunded to the tenant on the date of taking over vacant possession of the premises from the tenant, after adjusting any lawful tenant dues.",
+      "section_ref": "Section 11(2)",
+      "plain_explanation": "The security deposit shall be refunded to the tenant on the date of taking over vacant possession of the premises, after making due deduction of any liability of the tenant. Failure to refund invites simple interest liability on the withheld amount (Section 24(2)).",
       "jurisdiction_scope": "template_state_adoption",
-      "source_url": "https://mohua.gov.in/upload/uploadfiles/files/Model_Tenancy_Act_English.pdf",
-      "last_verified": "2026-09-13"
+      "source_url": "https://mohua.gov.in/static/uploads/2025/11/0e6aea16d11ed1a622f1de43ff3710b4.pdf",
+      "last_verified": "2026-11-28"
     },
     {
       "clause_type": "maintenance_responsibility",
       "law": "Model Tenancy Act, 2021",
       "section_ref": "Section 15 & Second Schedule",
-      "plain_explanation": "Landlord is responsible for structural repairs, whitewashing, and main electrical/plumbing conduits. Tenant is responsible for day-to-day minor repairs, tap washers, and internal cleaning.",
+      "plain_explanation": "Landlord and tenant shall keep the premises in as good a condition as at the commencement of the tenancy, except for normal wear and tear. Repairs and maintenance duties are divided as specified in the Second Schedule: structural and external repairs by the landlord; minor day-to-day upkeep by the tenant.",
       "jurisdiction_scope": "template_state_adoption",
-      "source_url": "https://mohua.gov.in/upload/uploadfiles/files/Model_Tenancy_Act_English.pdf",
-      "last_verified": "2026-09-13"
+      "source_url": "https://mohua.gov.in/static/uploads/2025/11/0e6aea16d11ed1a622f1de43ff3710b4.pdf",
+      "last_verified": "2026-11-28"
     },
     {
       "clause_type": "subletting",
       "law": "Model Tenancy Act, 2021",
       "section_ref": "Section 7",
-      "plain_explanation": "No tenant shall sublet whole or part of the premises or transfer or assign rights without entering into a supplementary agreement with the landlord.",
+      "plain_explanation": "No tenant shall sub-let whole or part of the premises, or transfer or assign rights in the tenancy agreement, except by entering into a supplementary agreement with the landlord, with joint information to the Rent Authority within two months.",
       "jurisdiction_scope": "template_state_adoption",
-      "source_url": "https://mohua.gov.in/upload/uploadfiles/files/Model_Tenancy_Act_English.pdf",
-      "last_verified": "2026-09-13"
+      "source_url": "https://mohua.gov.in/static/uploads/2025/11/0e6aea16d11ed1a622f1de43ff3710b4.pdf",
+      "last_verified": "2026-11-28"
     },
     {
       "clause_type": "quiet_enjoyment",
       "law": "Transfer of Property Act, 1882",
       "section_ref": "Section 108(c)",
-      "plain_explanation": "The lessor covenants that if the lessee pays the rent reserved and performs the contract, the lessee may hold and enjoy the property during the term without lawful interruption.",
+      "plain_explanation": "In the absence of a contract to the contrary, the lessor is deemed to covenant that if the lessee pays the rent reserved and performs the conditions of the lease, the lessee may hold and enjoy the property during the term without lawful interruption by the lessor or any person claiming under him.",
       "jurisdiction_scope": "national",
       "source_url": "https://www.indiacode.nic.in/handle/123456789/2338",
-      "last_verified": "2026-09-13"
+      "last_verified": "2026-11-28"
     },
     {
       "clause_type": "forfeiture_clause",
       "law": "Indian Contract Act, 1872",
       "section_ref": "Section 74",
-      "plain_explanation": "Liquidated damages or forfeiture clauses cannot impose unreasonable penalties. Compensation is restricted only to actual proven loss rather than arbitrary total forfeiture.",
+      "plain_explanation": "Where a contract stipulates a penalty or forfeiture, only reasonable compensation not exceeding the stipulated amount is recoverable, limited to actual proven loss. Arbitrary total forfeiture without proving loss is an unlawful penalty.",
       "jurisdiction_scope": "national",
       "source_url": "https://www.indiacode.nic.in/handle/123456789/2187",
-      "last_verified": "2026-09-13"
+      "last_verified": "2026-11-28"
     },
     {
       "clause_type": "delay_interest",
       "law": "Model Tenancy Act, 2021",
-      "section_ref": "Section 14",
-      "plain_explanation": "Default in timely payment of rent entitles the landlord to simple interest at prescribed rates, but does not allow unlawful disconnection of essential services or utilities.",
+      "section_ref": "Section 24(2)",
+      "plain_explanation": "If the landlord fails to refund advance rent or deposit amounts, he is liable to pay simple interest at the prescribed rate on the amount withheld. Interest for delayed rent payment, where applicable, must be specified in the tenancy agreement itself, and the landlord cannot withhold essential supplies such as water or electricity (Section 20).",
       "jurisdiction_scope": "template_state_adoption",
-      "source_url": "https://mohua.gov.in/upload/uploadfiles/files/Model_Tenancy_Act_English.pdf",
-      "last_verified": "2026-09-13"
+      "source_url": "https://mohua.gov.in/static/uploads/2025/11/0e6aea16d11ed1a622f1de43ff3710b4.pdf",
+      "last_verified": "2026-11-28"
     }
   ]
 }

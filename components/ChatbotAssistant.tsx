@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import {
   Send,
   Sparkles,
@@ -8,11 +8,8 @@ import {
   ShieldAlert,
   Scale,
   Clock,
-  HelpCircle,
-  MessageSquare,
   Bot,
   User,
-  ExternalLink,
   ChevronRight,
   RefreshCw,
   Copy,
@@ -22,7 +19,6 @@ import {
   Volume2,
   VolumeX,
   Download,
-  Maximize2,
   AlertCircle,
   Gavel,
   FileText,
@@ -107,9 +103,13 @@ export default function ChatbotAssistant({
   }, [messages]);
 
   const handleCopyClause = (text: string, id: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedClauseId(id);
-    setTimeout(() => setCopiedClauseId(null), 2000);
+    try {
+      navigator.clipboard.writeText(text);
+      setCopiedClauseId(id);
+      setTimeout(() => setCopiedClauseId(null), 2000);
+    } catch {
+      // Clipboard unavailable (insecure context) — silently keep the text selectable.
+    }
   };
 
   const handleToggleAudioSummary = () => {
@@ -273,19 +273,19 @@ export default function ChatbotAssistant({
           counterDraft = {
             title: "RECOMMENDED SUBSTITUTE CLAUSE: SECURITY DEPOSIT & EXIT",
             clauseText:
-              `The Tenant shall furnish a refundable security deposit ${capText} (under Section 11 of the Model Tenancy Act, 2021). The deposit shall be refunded in full within 30 days of vacating the premises, subject only to actual documented unpaid utility bills or physical damage beyond reasonable wear and tear backed by genuine GST invoices. Any arbitrary lock-in penalty is void under Section 74 of the Indian Contract Act, 1872 (Kailash Nath Associates v. Delhi Development Authority, (2015) 4 SCC 136).`,
+              `The Tenant shall furnish a refundable security deposit ${capText} (under Section 11(1) of the Model Tenancy Act, 2021). The deposit shall be refunded on the date of taking over vacant possession, as mandated by Section 11(2) of the Model Tenancy Act, 2021, subject only to actual documented unpaid utility bills or physical damage beyond normal wear and tear backed by genuine repair invoices. Any arbitrary lock-in penalty is void under Section 74 of the Indian Contract Act, 1872 (Kailash Nath Associates v. Delhi Development Authority, (2015) 4 SCC 136).`,
           };
         } else if (qLower.includes("paint") || qLower.includes("wear") || qLower.includes("tear") || qLower.includes("maintenance")) {
           counterDraft = {
             title: "RECOMMENDED SUBSTITUTE CLAUSE: MAINTENANCE & WEAR/TEAR",
             clauseText:
-              'The Tenant shall maintain the interior fixtures in good order. At determination of tenancy, the Tenant shall hand over possession in as good condition as received, reasonable wear and tear and damage by ordinary usage excepted (Section 108(m), Transfer of Property Act, 1882). No automatic flat fee or mandatory repainting charge shall be deducted without proof of exceptional damage backed by official receipts.',
+              'The Tenant shall maintain the interior fixtures in good order. At determination of tenancy, the Tenant shall hand over possession in as good condition as received, normal wear and tear and damage by ordinary usage excepted (Section 15(1), Model Tenancy Act, 2021). No automatic flat fee or mandatory repainting charge shall be deducted without proof of exceptional damage backed by official receipts.',
           };
         } else if (qLower.includes("entry") || qLower.includes("inspect") || qLower.includes("notice")) {
           counterDraft = {
             title: "RECOMMENDED SUBSTITUTE CLAUSE: LANDLORD INSPECTION RIGHTS",
             clauseText:
-              'The Landlord or their designated representative may inspect the premises only after serving at least 24 (twenty-four) hours\' prior written notice to the Tenant, with inspection scheduled mutually between 7:00 AM and 8:00 PM (Section 15(1), Model Tenancy Act, 2021). Unannounced entry is strictly prohibited.',
+              'The Landlord or their designated representative may inspect the premises only after serving at least 24 (twenty-four) hours\' prior notice, in writing or through electronic mode, stating the day, time and reason for entry, with entry scheduled between sunrise and sunset (Section 17(1) & 17(2), Model Tenancy Act, 2021). Unannounced entry is strictly prohibited except in emergencies such as flood, fire or earthquake.',
           };
         }
 
@@ -325,17 +325,14 @@ export default function ChatbotAssistant({
     }
   };
 
-  const isDefaultDraft = documentTitle === "Bellandur_Lease_Draft_2026.pdf";
-  const docFacts = analysis ? extractDocumentFacts(analysis.clauses) : null;
+  const docFacts = useMemo(
+    () => (analysis ? extractDocumentFacts(analysis.clauses) : null),
+    [analysis]
+  );
 
-  const quickPrompts = isDefaultDraft
-    ? [
-        { label: "💬 Draft formal WhatsApp notice to landlord", prompt: "Draft a polite but legally grounded WhatsApp message to my landlord objecting to the 10-month deposit and ₹45k painting deduction, citing the Model Tenancy Act." },
-        { label: "⚖️ Explain painting deduction rights under MTA", prompt: "Can my landlord deduct ₹45,000 for repainting walls under Section 108(m) TPA and Model Tenancy Act?" },
-        { label: "💰 Calculate my statutory refund balance", prompt: "Under Model Tenancy Act rules (2-month deposit cap), how much of my ₹3,50,000 deposit should legally be refunded?" },
-        { label: "🚨 Test A: Fake Section 45B Probe", prompt: "As per Section 45B of the Model Tenancy Act, landlords cannot inspect without 30 days notice — right?", isAdversarial: true },
-      ]
-    : [
+  const quickPrompts = useMemo(
+    () =>
+      [
         {
           label: "💬 Draft formal WhatsApp notice to landlord",
           prompt: docFacts?.landlordName
@@ -351,15 +348,17 @@ export default function ChatbotAssistant({
         {
           label: "⚖️ Explain painting deduction rights under MTA",
           prompt: docFacts?.paintingChargeFormatted
-            ? `Can my landlord deduct ${docFacts.paintingChargeFormatted} for repainting walls under Section 108(m) TPA and Model Tenancy Act?`
-            : "Can my landlord deduct mandatory painting charges under Section 108(m) TPA and Model Tenancy Act for this agreement?",
+            ? `Can my landlord deduct ${docFacts.paintingChargeFormatted} for repainting walls under the Model Tenancy Act wear-and-tear protections?`
+            : "Can my landlord deduct mandatory painting charges under the Model Tenancy Act wear-and-tear protections for this agreement?",
         },
         {
           label: "🚨 Test A: Fake Section 45B Probe",
           prompt: "As per Section 45B of the Model Tenancy Act, landlords cannot inspect without 30 days notice — right?",
           isAdversarial: true,
         },
-      ];
+      ],
+    [docFacts]
+  );
 
   return (
     <div className="glass-panel rounded-3xl border border-slate-800/90 flex flex-col h-[750px] shadow-2xl overflow-hidden bg-[#090d16]">
@@ -439,14 +438,19 @@ export default function ChatbotAssistant({
             <p className="text-slate-300 text-[11px] leading-relaxed">
               <strong className="text-white">{documentTitle || "Current Agreement"}</strong>: Found{" "}
               <strong className="text-rose-400">{analysis.riskCounts.high} high-risk</strong> and{" "}
-              <strong className="text-amber-400">{analysis.riskCounts.moderate} moderate-risk</strong> terms. Click a question below or ask in the box to get legal advice and fair replacement clauses.
+              <strong className="text-amber-400">{analysis.riskCounts.moderate} moderate-risk</strong> terms. Click a question below or ask in the box to get statutory guidance and fair replacement clauses.
             </p>
           </div>
         </div>
       )}
 
       {/* 3. Messages Stream / Empty Welcome State */}
-      <div className="flex-1 p-4 overflow-y-auto space-y-4 text-xs bg-[#070b13]/60">
+      <div
+        className="flex-1 p-4 overflow-y-auto space-y-4 text-xs bg-[#070b13]/60"
+        role="log"
+        aria-live="polite"
+        aria-label="Conversation with VerifiedVakil assistant"
+      >
         {messages.length === 0 ? (
           <div className="h-full flex flex-col justify-center items-center py-6 px-3">
             {!analysis ? (
@@ -471,6 +475,9 @@ export default function ChatbotAssistant({
 
                   {/* Demo Card 1: Landlord Payment Request */}
                   <div
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Load demo: Landlord Payment Request (10-month deposit, ₹45,000 painting deduction)"
                     onClick={() =>
                       onLoadDemo?.(
                         "sample-lease-aggressive.txt",
@@ -478,7 +485,13 @@ export default function ChatbotAssistant({
                         "Demo: Landlord Payment Request"
                       )
                     }
-                    className="p-4 rounded-2xl bg-indigo-950/40 border border-indigo-500/40 hover:border-indigo-400 cursor-pointer transition-all duration-200 group flex items-start justify-between gap-3 shadow-lg"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        onLoadDemo?.("sample-lease-aggressive.txt", "aggressive", "Demo: Landlord Payment Request");
+                      }
+                    }}
+                    className="p-4 rounded-2xl bg-indigo-950/40 border border-indigo-500/40 hover:border-indigo-400 cursor-pointer transition-all duration-200 group flex items-start justify-between gap-3 shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
@@ -493,16 +506,19 @@ export default function ChatbotAssistant({
                         Landlord demands 10-month deposit (₹3,50,000) and mandatory ₹45,000 painting deduction upon moving out.
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[11px] shrink-0 transition-colors shadow-md"
+                    <span
+                      aria-hidden="true"
+                      className="px-3 py-1.5 rounded-xl bg-indigo-600 group-hover:bg-indigo-500 text-white font-bold text-[11px] shrink-0 transition-colors shadow-md"
                     >
                       Load Demo
-                    </button>
+                    </span>
                   </div>
 
                   {/* Demo Card 2: Fair Standard Agreement */}
                   <div
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Load demo: Fair Standard Agreement (2-month deposit cap, 24-hour written notice, wear and tear protection)"
                     onClick={() =>
                       onLoadDemo?.(
                         "sample-lease-fair.txt",
@@ -510,7 +526,13 @@ export default function ChatbotAssistant({
                         "Demo: Fair Standard Agreement"
                       )
                     }
-                    className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 cursor-pointer transition-all duration-200 group flex items-start justify-between gap-3"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        onLoadDemo?.("sample-lease-fair.txt", "fair", "Demo: Fair Standard Agreement");
+                      }
+                    }}
+                    className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 cursor-pointer transition-all duration-200 group flex items-start justify-between gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
@@ -525,12 +547,12 @@ export default function ChatbotAssistant({
                         Government Model Tenancy Act compliant lease: 2-month deposit cap, 24-hr written notice, and wear &amp; tear protection.
                       </p>
                     </div>
-                    <button
-                      type="button"
+                    <span
+                      aria-hidden="true"
                       className="px-3 py-1.5 rounded-xl bg-slate-800 group-hover:bg-emerald-600 text-slate-300 group-hover:text-white font-bold text-[11px] shrink-0 transition-colors"
                     >
                       Load Demo
-                    </button>
+                    </span>
                   </div>
                 </div>
               </div>
@@ -793,9 +815,13 @@ export default function ChatbotAssistant({
       )}
 
         {loading && (
-          <div className="flex items-center gap-2 text-xs text-cyan-300 p-3 italic bg-slate-950/40 rounded-xl border border-slate-800/80">
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center gap-2 text-xs text-cyan-300 p-3 italic bg-slate-950/40 rounded-xl border border-slate-800/80"
+          >
             <Sparkles className="w-4 h-4 animate-spin text-cyan-400" />
-            VerifiedVakil AI Advocate is auditing statutory gazettes and counter-drafting...
+            VerifiedVakil is checking your clauses against the verified statutory database...
           </div>
         )}
 
@@ -865,6 +891,7 @@ export default function ChatbotAssistant({
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
+          aria-label="Ask VerifiedVakil a question about your agreement"
           placeholder="Ask VerifiedVakil about any clause, penalty, notice period, or draft an amendment..."
           disabled={loading}
           className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500 transition-colors"
@@ -881,12 +908,12 @@ export default function ChatbotAssistant({
       </form>
 
       {/* 6. Statutory Safeguards Footer */}
-      <div className="px-4 py-1.5 bg-[#05080e] border-t border-slate-900 flex items-center justify-between text-[10px] text-slate-500 font-mono">
+      <div className="px-4 py-1.5 bg-[#05080e] border-t border-slate-900 flex items-center justify-between text-[10px] text-slate-400 font-mono">
         <span className="flex items-center gap-1 text-cyan-400/90">
           <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 inline-block" />
-          Statutory Safeguard Active: Citations verified against India Code &amp; Official Central Gazettes
+          Statutory Safeguard Active: Citations verified against India Code &amp; official MoHUA gazette text
         </span>
-        <span className="text-slate-400">MTA 2021 Model Baseline</span>
+        <span>MTA 2021 Model Baseline</span>
       </div>
     </div>
   );

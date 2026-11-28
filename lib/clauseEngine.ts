@@ -260,7 +260,7 @@ export function evaluateRisk(
       return {
         riskLevel: "HIGH_RISK",
         riskScore: Math.min(100, 70 + (values.depositMonths - 2) * 5),
-        riskReason: `Security deposit is ${values.depositMonths} months of rent. Model Tenancy Act §13 caps residential deposit at maximum 2 months' rent.`,
+        riskReason: `Security deposit is ${values.depositMonths} months of rent. Model Tenancy Act §11(1) caps residential deposit at maximum 2 months' rent.`,
       };
     }
     if (values.depositMonths && values.depositMonths <= 2) {
@@ -310,21 +310,21 @@ export function evaluateRisk(
       return {
         riskLevel: "HIGH_RISK",
         riskScore: 90,
-        riskReason: "Landlord claims unrestricted entry at any time without notice, violating tenant privacy and MTA §15(1).",
+        riskReason: "Landlord claims unrestricted entry at any time without notice, violating tenant privacy and MTA §17(1) (24-hour written/electronic notice requirement).",
       };
     }
     if (values.entryNoticeHours && values.entryNoticeHours < 24) {
       return {
         riskLevel: "MODERATE_RISK",
         riskScore: 55,
-        riskReason: `Entry notice of ${values.entryNoticeHours} hours is below the recommended 24-hour statutory threshold under MTA §15.`,
+        riskReason: `Entry notice of ${values.entryNoticeHours} hours is below the statutory 24-hour threshold under MTA §17(1).`,
       };
     }
     if (values.entryNoticeHours && values.entryNoticeHours >= 24) {
       return {
         riskLevel: "STANDARD_RISK",
         riskScore: 10,
-        riskReason: `Compliant with MTA §15: minimum ${values.entryNoticeHours} hours prior written notice.`,
+        riskReason: `Compliant with MTA §17: minimum ${values.entryNoticeHours} hours prior written/electronic notice.`,
       };
     }
   }
@@ -450,6 +450,7 @@ export function analyzeDocument(rawText: string): DocumentAnalysisResult {
   let moderateCount = 0;
   let standardCount = 0;
   let totalRiskPoints = 0;
+  let extractedSecurityDeposit: number | undefined;
 
   const analyzedClauses: AnalyzedClause[] = [];
 
@@ -464,6 +465,15 @@ export function analyzeDocument(rawText: string): DocumentAnalysisResult {
     if (risk.riskLevel === "HIGH_RISK") highCount++;
     else if (risk.riskLevel === "MODERATE_RISK") moderateCount++;
     else standardCount++;
+
+    // Capture the absolute security deposit for the dashboard statutory-cap test
+    if (classification.clauseType === "security_deposit") {
+      if (extracted.depositAmount) {
+        extractedSecurityDeposit = extracted.depositAmount;
+      } else if (extracted.depositMonths && globalRent) {
+        extractedSecurityDeposit = extracted.depositMonths * globalRent;
+      }
+    }
 
     totalRiskPoints += risk.riskScore;
 
@@ -510,6 +520,7 @@ export function analyzeDocument(rawText: string): DocumentAnalysisResult {
     },
     clauses: analyzedClauses,
     extractedMonthlyRent: globalRent,
+    extractedSecurityDeposit,
     processingTimeMs: endTime - startTime,
   };
 }

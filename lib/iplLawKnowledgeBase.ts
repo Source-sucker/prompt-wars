@@ -111,18 +111,18 @@ export const CONDENSED_IPL_LAW_BANK: LawEntry[] = [
 
   // 3. PRIVACY & LANDLORD ENTRY RIGHTS
   {
-    id: "mta-sec-15-entry",
+    id: "mta-sec-17-entry",
     category: "privacy_entry",
     categoryLabel: "Privacy & Landlord Entry",
-    title: "Model Tenancy Act, 2021 — Section 15(1) (Prior Notice for Entry)",
+    title: "Model Tenancy Act, 2021 — Section 17(1) & 17(2) (Prior Notice for Entry)",
     courtOrAuthority: "Parliament of India",
-    citation: "Section 15(1), Model Tenancy Act, 2021",
+    citation: "Section 17(1) & 17(2), Model Tenancy Act, 2021",
     year: 2021,
-    statuteReference: "Model Tenancy Act, 2021 — Section 15(1)",
-    condensedRule: "Landlords or property managers must provide at least 24 hours' prior written notice (electronic or physical) before entering premises. Entry is permitted only between 7:00 AM and 8:00 PM for legitimate inspection or repair.",
+    statuteReference: "Model Tenancy Act, 2021 — Section 17(1) & 17(2)",
+    condensedRule: "Landlords or property managers may enter rented premises only after serving at least 24 hours' notice, in writing or through electronic mode, stating the day, time and reason. Entry is prohibited between sunset and sunrise, except in emergencies such as flood, fire or earthquake.",
     tenantProtection: "Renders unconditional 'entry at any time without notice' clauses void and protects tenant privacy and peaceful living.",
-    intelligentSuggestion: "Request amendment: 'Please update Clause X to require 24 hours' prior notice between 7 AM and 8 PM for inspections, as mandated by Section 15 of the Model Tenancy Act, 2021.'",
-    primarySourceUrl: "https://mohua.gov.in/upload/uploadfiles/files/Model_Tenancy_Act_English.pdf",
+    intelligentSuggestion: "Request amendment: 'Please update Clause X to require 24 hours' prior written or electronic notice for inspections, with entry scheduled between sunrise and sunset, as mandated by Section 17 of the Model Tenancy Act, 2021.'",
+    primarySourceUrl: "https://mohua.gov.in/static/uploads/2025/11/0e6aea16d11ed1a622f1de43ff3710b4.pdf",
   },
   {
     id: "tpa-sec-108c-quiet",
@@ -185,18 +185,18 @@ export const CONDENSED_IPL_LAW_BANK: LawEntry[] = [
 
   // 5. MAINTENANCE, WEAR & TEAR, AND ESSENTIAL UTILITIES
   {
-    id: "tpa-sec-108m-wear-tear",
+    id: "mta-sec-15-1-wear-tear",
     category: "maintenance_utilities",
     categoryLabel: "Maintenance, Wear & Utilities",
-    title: "Transfer of Property Act, 1882 — Section 108(m) (Wear & Tear Exemption)",
-    courtOrAuthority: "Statutory Law / Bare Act",
-    citation: "Transfer of Property Act, 1882 — Section 108(m)",
-    year: 1882,
-    statuteReference: "TPA, 1882 — Section 108(m)",
-    condensedRule: "The tenant is bound to restore the property in as good a condition as received, 'reasonable wear and tear and damage by act of God excepted'. Landlords cannot deduct full painting or routine weathering from security deposits.",
-    tenantProtection: "Shields tenants against automatic deductions of 1 month's rent for painting or normal wall scuffing after an 11-month stay.",
-    intelligentSuggestion: "Refuse arbitrary painting cuts: 'Section 108(m) of TPA explicitly exempts reasonable wear and tear. Painting deductions require proof of damage beyond ordinary occupancy.'",
-    primarySourceUrl: "https://www.indiacode.nic.in/handle/123456789/2338",
+    title: "Model Tenancy Act, 2021 — Section 15(1) (Normal Wear & Tear)",
+    courtOrAuthority: "Parliament of India",
+    citation: "Section 15(1), Model Tenancy Act, 2021",
+    year: 2021,
+    statuteReference: "Model Tenancy Act, 2021 — Section 15(1)",
+    condensedRule: "Landlord and tenant shall keep the premises in as good a condition as at the commencement of the tenancy, except for normal wear and tear. Landlords cannot deduct full painting or routine weathering from security deposits without proving tenant-caused damage.",
+    tenantProtection: "Shields tenants against automatic deductions for painting or normal wall scuffing after an 11-month stay.",
+    intelligentSuggestion: "Refuse arbitrary painting cuts: 'Section 15(1) of the Model Tenancy Act, 2021 expressly excepts normal wear and tear. Painting deductions require proof of damage beyond ordinary occupancy.'",
+    primarySourceUrl: "https://mohua.gov.in/static/uploads/2025/11/0e6aea16d11ed1a622f1de43ff3710b4.pdf",
   },
   {
     id: "mta-sec-20-utilities",
@@ -210,7 +210,7 @@ export const CONDENSED_IPL_LAW_BANK: LawEntry[] = [
     condensedRule: "No landlord shall, directly or indirectly, cut off, withhold, or disconnect essential supply or service (water, electricity, elevator, sanitation) enjoyed by the tenant in the premises, even in the event of rent arrears or dispute.",
     tenantProtection: "Makes it illegal for landlords to disconnect power, water, or lift access to intimidate tenants or enforce rent collection.",
     intelligentSuggestion: "State clearly: 'Under Section 20 of the Model Tenancy Act, cutting off water or electricity during disputes is strictly prohibited by law.'",
-    primarySourceUrl: "https://mohua.gov.in/upload/uploadfiles/files/Model_Tenancy_Act_English.pdf",
+    primarySourceUrl: "https://mohua.gov.in/static/uploads/2025/11/0e6aea16d11ed1a622f1de43ff3710b4.pdf",
   },
   {
     id: "mta-sec-15-repairs",
@@ -224,51 +224,9 @@ export const CONDENSED_IPL_LAW_BANK: LawEntry[] = [
     condensedRule: "Structural repairs, major seepage, external wall painting, and plumbing line replacements are the exclusive responsibility of the landlord. Tenants are responsible only for internal day-to-day fixtures (fuses, tap washers, bulb replacements).",
     tenantProtection: "Invalidates clauses forcing tenants to pay for external wall waterproofing, terrace seepage, or structural repairs.",
     intelligentSuggestion: "Propose balanced division: 'Per Schedule II of the Model Tenancy Act, major structural repairs and seepage are the landlord's duty, while internal minor maintenance is the tenant's.'",
-    primarySourceUrl: "https://mohua.gov.in/upload/uploadfiles/files/Model_Tenancy_Act_English.pdf",
+    primarySourceUrl: "https://mohua.gov.in/static/uploads/2025/11/0e6aea16d11ed1a622f1de43ff3710b4.pdf",
   },
 ];
-
-/**
- * Intelligent helper to find legal suggestions and matching citations for any clause type
- */
-export function getIntelligentSuggestionForClause(clauseType: string, extractedDetails?: Record<string, any>): {
-  lawEntry: LawEntry | null;
-  suggestionScript: string;
-  keyRule: string;
-} {
-  const norm = clauseType.toLowerCase();
-
-  let matched: LawEntry | null = null;
-  if (norm.includes("deposit") || norm.includes("forfeiture") || norm.includes("lock_in")) {
-    matched = CONDENSED_IPL_LAW_BANK.find((l) => l.id === "kailash-nath-2015") || null;
-  } else if (norm.includes("painting") || norm.includes("repair") || norm.includes("wear")) {
-    matched = CONDENSED_IPL_LAW_BANK.find((l) => l.id === "tpa-sec-108m-wear-tear") || null;
-  } else if (norm.includes("entry") || norm.includes("inspection")) {
-    matched = CONDENSED_IPL_LAW_BANK.find((l) => l.id === "mta-sec-15-entry") || null;
-  } else if (norm.includes("notice") || norm.includes("termination")) {
-    matched = CONDENSED_IPL_LAW_BANK.find((l) => l.id === "anthony-2000") || null;
-  } else if (norm.includes("utility") || norm.includes("interest") || norm.includes("delay")) {
-    matched = CONDENSED_IPL_LAW_BANK.find((l) => l.id === "mta-sec-20-utilities") || null;
-  } else if (norm.includes("eviction") || norm.includes("possession") || norm.includes("quiet")) {
-    matched = CONDENSED_IPL_LAW_BANK.find((l) => l.id === "bishandas-1961") || null;
-  } else {
-    matched = CONDENSED_IPL_LAW_BANK.find((l) => l.id === "associated-hotels-1960") || null;
-  }
-
-  if (matched) {
-    return {
-      lawEntry: matched,
-      suggestionScript: matched.intelligentSuggestion,
-      keyRule: matched.condensedRule,
-    };
-  }
-
-  return {
-    lawEntry: null,
-    suggestionScript: "Request mutual written reciprocity and check with a local tenant advocate.",
-    keyRule: "General tenancy contract reciprocity under Indian Contract Act, 1872.",
-  };
-}
 
 /**
  * Filter the law bank by search query or category

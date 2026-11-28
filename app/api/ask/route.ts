@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { askDocumentQuestionWithAI } from "@/lib/geminiClient";
 import { AnalyzedClause } from "@/lib/clauseEngine";
 
+const MAX_QUESTION_CHARS = 2_000;
+const MAX_CLAUSES_IN_PAYLOAD = 60;
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -14,10 +17,19 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (question.length > MAX_QUESTION_CHARS) {
+      return NextResponse.json(
+        { error: "Question too long. Limit is 2,000 characters." },
+        { status: 413 }
+      );
+    }
+
+    const incomingClauses = Array.isArray(clauses) ? (clauses as AnalyzedClause[]).slice(0, MAX_CLAUSES_IN_PAYLOAD) : [];
+
     const qLower = question.toLowerCase();
 
     // Deterministic ranking of clauses based on question keywords
-    const scoredClauses = (clauses as AnalyzedClause[]).map((c) => {
+    const scoredClauses = incomingClauses.map((c) => {
       let matchScore = 0;
       const textLower = `${c.rawText || ""} ${c.clauseLabel || ""} ${c.category || ""}`.toLowerCase();
       const words = qLower.split(/\s+/).filter((w) => w.length > 3);

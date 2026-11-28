@@ -7,8 +7,16 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { clauses = [] } = body;
 
+    if (!Array.isArray(clauses)) {
+      return NextResponse.json(
+        { error: "Invalid input: 'clauses' must be an array." },
+        { status: 400 }
+      );
+    }
+
     const flagged = (clauses as AnalyzedClause[])
-      .filter((c) => c.riskLevel === "HIGH_RISK" || c.riskLevel === "MODERATE_RISK")
+      .filter((c) => c && (c.riskLevel === "HIGH_RISK" || c.riskLevel === "MODERATE_RISK"))
+      .slice(0, 60)
       .map((c) => ({
         id: c.id,
         clauseLabel: c.clauseLabel,

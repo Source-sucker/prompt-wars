@@ -1,31 +1,18 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Scale,
   ShieldCheck,
-  AlertCircle,
-  AlertTriangle,
   CheckCircle2,
   FileText,
   Sparkles,
-  ArrowRight,
   Printer,
-  Zap,
-  SlidersHorizontal,
   Layers,
-  MessageSquare,
-  ShieldAlert,
-  Search,
-  ExternalLink,
   ChevronRight,
   Upload,
   Bot,
-  BookOpen,
-  Camera,
   Gavel,
-  Check,
-  User,
 } from "lucide-react";
 import { DocumentAnalysisResult, AnalyzedClause } from "@/lib/clauseEngine";
 import ClauseCard from "@/components/ClauseCard";
@@ -55,11 +42,30 @@ export default function HomePage() {
   const [filterRisk, setFilterRisk] = useState<string>("all");
   const [isChecklistModalOpen, setIsChecklistModalOpen] = useState(false);
   const [isBenchmarkModalOpen, setIsBenchmarkModalOpen] = useState(false);
-  const [compareData, setCompareData] = useState<any>(null);
+  const [compareData, setCompareData] = useState<CompareResponse | null>(null);
   const [compareLoading, setCompareLoading] = useState(false);
   const [selectedBench, setSelectedBench] = useState<string | null>(null);
   const [selectedClauseToAsk, setSelectedClauseToAsk] = useState<AnalyzedClause | null>(null);
   const [pendingChatQuestion, setPendingChatQuestion] = useState<string | null>(null);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
+
+  interface ComparisonItem {
+    feature: string;
+    userValue: string;
+    baselineValue: string;
+    isFavorableToTenant: boolean;
+    userRisk: string;
+    statutoryStandard: string;
+  }
+
+  interface CompareResponse {
+    success: boolean;
+    userSafetyScore: number;
+    baselineSafetyScore: number;
+    comparisons: ComparisonItem[];
+    userRiskCounts: { high: number; moderate: number; standard: number };
+    baselineRiskCounts: { high: number; moderate: number; standard: number };
+  }
 
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
   const [apiStatus, setApiStatus] = useState<"connected" | "offline" | "checking">("checking");
@@ -120,10 +126,15 @@ export default function HomePage() {
     if (!text.trim()) return;
 
     setLoading(true);
+    setAnalysisError(null);
     try {
+      const clientApiKey = typeof window !== "undefined" ? localStorage.getItem("gemini_api_key") || "" : "";
       const res = await fetch("/api/analyze", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(clientApiKey ? { "x-gemini-api-key": clientApiKey } : {}),
+        },
         body: JSON.stringify({ text, runAI: true }),
       });
 
@@ -131,9 +142,12 @@ export default function HomePage() {
       if (json.success) {
         setAnalysis(json.data);
         setTimings(json.timings);
+      } else {
+        setAnalysisError(json.error || "Analysis failed. Please try again.");
       }
     } catch (err) {
       console.error("Analysis failed:", err);
+      setAnalysisError("Network error while analyzing the agreement. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -168,18 +182,43 @@ export default function HomePage() {
 
   // Start in clean interactive state without auto-spawning contracts
 
-  const filteredClauses = analysis
-    ? analysis.clauses.filter((c) => {
-        if (filterRisk === "high") return c.riskLevel === "HIGH_RISK";
-        if (filterRisk === "moderate") return c.riskLevel === "MODERATE_RISK";
-        if (filterRisk === "standard") return c.riskLevel === "STANDARD_RISK";
-        return true;
-      })
-    : [];
+  const filteredClauses = useMemo(() => {
+    if (!analysis) return [];
+    return analysis.clauses.filter((c) => {
+      if (filterRisk === "high") return c.riskLevel === "HIGH_RISK";
+      if (filterRisk === "moderate") return c.riskLevel === "MODERATE_RISK";
+      if (filterRisk === "standard") return c.riskLevel === "STANDARD_RISK";
+      return true;
+    });
+  }, [analysis, filterRisk]);
 
-  const flaggedClauses = analysis
-    ? analysis.clauses.filter((c) => c.riskLevel === "HIGH_RISK" || c.riskLevel === "MODERATE_RISK")
-    : [];
+  const flaggedClauses = useMemo(() => {
+    if (!analysis) return [];
+    return analysis.clauses.filter((c) => c.riskLevel === "HIGH_RISK" || c.riskLevel === "MODERATE_RISK");
+  }, [analysis]);
+
+  // Data-driven statutory benchmark tests (no hardcoded verdicts)
+  const depositCapTest = useMemo(() => {
+    if (!analysis) return { verdict: "Awaiting Document", passed: false };
+    const deposit = analysis.extractedSecurityDeposit;
+    const rent = analysis.extractedMonthlyRent;
+    if (!deposit || !rent) return { verdict: "Not Detected", passed: false };
+    const months = Math.round((deposit / rent) * 10) / 10;
+    if (months <= 2) return { verdict: `Passed (${months}mo)`, passed: true };
+    return { verdict: `Failed (${months}mo)`, passed: false };
+  }, [analysis]);
+
+  const penaltyTest = useMemo(() => {
+    if (!analysis) return { verdict: "Awaiting Document", passed: false };
+    const arbitraryForfeiture = analysis.clauses.some(
+      (c) =>
+        (c.clauseType === "forfeiture_clause" || c.clauseType === "lock_in_period") &&
+        c.riskLevel === "HIGH_RISK"
+    );
+    return arbitraryForfeiture
+      ? { verdict: "Unenforceable Clause Found", passed: false }
+      : { verdict: "No Arbitrary Forfeiture", passed: true };
+  }, [analysis]);
 
   return (
     <div className="flex min-h-screen bg-[#070b13] text-slate-100">
@@ -371,6 +410,14 @@ export default function HomePage() {
 
         {/* Dashboard Content */}
         <main id="main-content" className="flex-1 p-4 sm:p-6 lg:p-7 space-y-6 max-w-[1600px] w-full mx-auto">
+          {analysisError && (
+            <div
+              role="alert"
+              className="p-3 rounded-xl bg-rose-950/50 border border-rose-500/40 text-rose-200 text-xs font-semibold flex items-center gap-2 no-print"
+            >
+              <span>{analysisError}</span>
+            </div>
+          )}
           {/* VIEW 1: CHATBOT GUIDE (TWO-COLUMN COCKPIT) */}
           {activeView === "chatbot" && (
             <div>
@@ -459,6 +506,14 @@ export default function HomePage() {
 
                       <RadialGauge score={analysis.safetyScore} />
 
+                      <div className="flex justify-center">
+                        <LatencyBadge
+                          deterministicMs={timings.deterministicMs}
+                          aiMs={timings.aiMs}
+                          totalMs={timings.totalMs}
+                        />
+                      </div>
+
                       <p className="text-[11px] text-slate-400 text-center leading-snug">
                         {analysis.safetyScore < 50
                           ? `${analysis.riskCounts.high} severe statutory deviations from mandatory residential tenant protections discovered.`
@@ -516,7 +571,8 @@ export default function HomePage() {
                           <button
                             key={clause.id}
                             onClick={() => setSelectedClauseToAsk(clause)}
-                            className="w-full text-left p-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/50 transition-all flex items-center justify-between group"
+                            aria-label={`Review flagged clause ${clause.clauseNumber}: ${clause.title}. ${clause.riskReason}`}
+                            className="w-full text-left p-3 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-indigo-500/50 transition-all flex items-center justify-between group focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
                           >
                             <div className="space-y-1 min-w-0 pr-2">
                               <div className="flex items-center gap-2">
@@ -562,21 +618,37 @@ export default function HomePage() {
 
                         <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <Scale className="w-3.5 h-3.5 text-rose-400" />
-                            <span className="text-slate-300 text-[11px]">MTA Sec 11 Deposit 2-Month Cap Test</span>
+                            <Scale className={`w-3.5 h-3.5 ${depositCapTest.passed ? "text-emerald-400" : "text-rose-400"}`} />
+                            <span className="text-slate-300 text-[11px]">MTA Sec 11(1) Deposit 2-Month Cap Test</span>
                           </div>
-                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-500/30">
-                            {analysis.extractedSecurityDeposit ? `Failed (${analysis.extractedSecurityDeposit}mo)` : "Failed (10-Mo)"}
+                          <span
+                            role="status"
+                            aria-label={`Deposit cap test: ${depositCapTest.verdict}`}
+                            className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded ${
+                              depositCapTest.passed
+                                ? "bg-emerald-950 text-emerald-300"
+                                : "bg-rose-950 text-rose-300 border border-rose-500/30"
+                            }`}
+                          >
+                            {depositCapTest.verdict}
                           </span>
                         </div>
 
                         <div className="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <Gavel className="w-3.5 h-3.5 text-amber-400" />
+                            <Gavel className={`w-3.5 h-3.5 ${penaltyTest.passed ? "text-emerald-400" : "text-amber-400"}`} />
                             <span className="text-slate-300 text-[11px]">Section 74 Indian Contract Act Penalty Test</span>
                           </div>
-                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-500/30">
-                            Unenforceable
+                          <span
+                            role="status"
+                            aria-label={`Penalty clause test: ${penaltyTest.verdict}`}
+                            className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded ${
+                              penaltyTest.passed
+                                ? "bg-emerald-950 text-emerald-300"
+                                : "bg-amber-950 text-amber-300 border border-amber-500/30"
+                            }`}
+                          >
+                            {penaltyTest.verdict}
                           </span>
                         </div>
                       </div>
@@ -803,6 +875,8 @@ export default function HomePage() {
                   value={agreementText}
                   onChange={(e) => setAgreementText(e.target.value)}
                   rows={6}
+                  id="agreement-text-input"
+                  aria-label="Paste agreement text for analysis"
                   placeholder="Paste your residential rental / leave-and-license agreement clauses here..."
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs font-mono text-slate-200 focus:outline-none focus:border-indigo-500 resize-y"
                 />

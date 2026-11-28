@@ -64,7 +64,11 @@ export default function RadialGauge({
   const theme = getTheme(boundedScore);
 
   return (
-    <div className="relative flex flex-col items-center justify-center pt-2 pb-1 select-none">
+    <div
+      className="relative flex flex-col items-center justify-center pt-2 pb-1 select-none"
+      role="img"
+      aria-label={`Property safety score ${boundedScore} out of 100: ${theme.badgeText}`}
+    >
       {/* Gauge Arc Container */}
       <div className="relative w-64 h-36 flex items-center justify-center">
         <svg
