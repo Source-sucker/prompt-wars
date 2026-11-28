@@ -1,57 +1,35 @@
-__pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
+# dependencies
+node_modules/
 
-venv/
-ENV/
-env/
-.venv
+# next.js build output
+.next/
+out/
+standalone/
 
+# environment files (never commit keys)
 .env
 .env.local
+.env*.local
+.env.production
 
-.pytest_cache/
-.coverage
-htmlcov/
-*.cover
-.hypothesis/
-
-.mypy_cache/
-.ruff_cache/
-
-.DS_Store
-*.swp
-*.swo
-*~
+# sandbox / local artifacts
 *.log
-*.sqlite
-*.db
+.zscripts/
+tool-results/
+Caddyfile
+examples/
+mini-services/
+db/*.db
 
-.vscode/
+# os / editor
+.DS_Store
+Thumbs.db
 .idea/
-*.sublime-*
+.vscode/
 
-node_modules/
+# vercel
 .vercel/
-.next/
-.turbo/
-videos/
-tmp/
-temp/
+
+# typescript
 *.tsbuildinfo
-*.traineddata
+next-env.d.ts
