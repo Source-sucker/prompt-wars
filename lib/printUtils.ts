@@ -9,6 +9,21 @@
 import { AnalyzedClause } from "./clauseEngine";
 
 /**
+ * HTML-escapes any interpolated string before it is written into the print iframe.
+ * Upload lease text and CompareView inputs are attacker-controllable; without this
+ * escaping they would constitute a same-origin script injection via doc.write().
+ */
+function escapeHtml(value: string | null | undefined): string {
+  if (!value) return "";
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
  * Executes a clean print by injecting an isolated iframe into the document.
  * This guarantees:
  * - Zero dashboard / sidebar bleed-through
@@ -43,7 +58,7 @@ function executeIframePrint(title: string, bodyHtml: string) {
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>${title}</title>
+  <title>${escapeHtml(title)}</title>
   <style>
     @page {
       size: A4 portrait;
@@ -268,23 +283,23 @@ export function printLegalBrief({
             (c, idx) => `
       <div class="clause-card">
         <div class="clause-header">
-          <span class="clause-title">${idx + 1}. ${c.title} (${c.clauseLabel})</span>
+          <span class="clause-title">${idx + 1}. ${escapeHtml(c.title)} (${escapeHtml(c.clauseLabel)})</span>
           <span class="risk-pill ${c.riskLevel === "HIGH_RISK" ? "risk-high" : "risk-mod"}">
             ${c.riskLevel === "HIGH_RISK" ? "High Risk" : "Moderate Risk"} (${c.riskScore}/100)
           </span>
         </div>
         <div class="field-row">
-          <span class="field-label">Clause Concern:</span> ${c.riskReason}
+          <span class="field-label">Clause Concern:</span> ${escapeHtml(c.riskReason)}
         </div>
         ${
           c.citation
-            ? `<div class="citation-box">⚖️ Statutory Reference: ${c.citation.law} — ${c.citation.section_ref}</div>`
+            ? `<div class="citation-box">⚖️ Statutory Reference: ${escapeHtml(c.citation.law)} — ${escapeHtml(c.citation.section_ref)}</div>`
             : ""
         }
         <div class="discussion-box">
           <strong>Recommended Advocate Discussion Point:</strong> ${
-            c.suggestedAction ||
-            `Request rephrasing of this ${c.clauseLabel} clause to align with standard Model Tenancy Act bilateral standards.`
+            escapeHtml(c.suggestedAction) ||
+            `Request rephrasing of this ${escapeHtml(c.clauseLabel)} clause to align with standard Model Tenancy Act bilateral standards.`
           }
         </div>
       </div>
@@ -297,7 +312,7 @@ export function printLegalBrief({
       <div>
         <h1 class="brand-title">VerifiedVakil — Legal Preparation Brief</h1>
         <p class="brand-subtitle">
-          Residential Tenancy Review • Generated on ${today} • Document: ${documentTitle || "Rental Agreement"}
+          Residential Tenancy Review • Generated on ${today} • Document: ${escapeHtml(documentTitle) || "Rental Agreement"}
         </p>
       </div>
       <div class="score-badge">
@@ -371,23 +386,23 @@ export function printCounterOfferNotice({
     </div>
 
     <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; font-size: 9.5pt;">
-      <div><strong>To:</strong> ${landlordName} (Landlord / Lessor)</div>
-      <div><strong>From:</strong> ${tenantName} (Prospective Tenant)</div>
-      <div><strong>Premises:</strong> ${propertyAddress}</div>
+      <div><strong>To:</strong> ${escapeHtml(landlordName)} (Landlord / Lessor)</div>
+      <div><strong>From:</strong> ${escapeHtml(tenantName)} (Prospective Tenant)</div>
+      <div><strong>Premises:</strong> ${escapeHtml(propertyAddress)}</div>
     </div>
 
     <div style="font-size: 10pt; line-height: 1.7; color: #1e293b;">
-      <pre>${noticeText}</pre>
+      <pre>${escapeHtml(noticeText)}</pre>
     </div>
 
     <div class="sign-section">
       <div class="sign-box">
         Tenant Signature<br><br><br>
-        ${tenantName}
+        ${escapeHtml(tenantName)}
       </div>
       <div class="sign-box">
-        Landlord Acceptance & Countersignature<br><br><br>
-        ${landlordName}
+        Landlord Acceptance &amp; Countersignature<br><br><br>
+        ${escapeHtml(landlordName)}
       </div>
     </div>
 
@@ -423,12 +438,12 @@ export function printInspectionProtocol({
     meter_readings: {
       title: "Electricity, Water & Gas Meter Baseline",
       desc: "Photograph serial numbers and initial index readings on date of possession.",
-      statutory: "MTA 2021 § 11 (Essential utility benchmark)",
+      statutory: "MTA 2021 § 20 (Essential supplies must not be withheld)",
     },
     wall_photos: {
       title: "Pre-existing Wall Seepage, Cracks & Scuffs",
       desc: "Date-stamped visual audit of all room walls before shifting furniture.",
-      statutory: "TPA 1882 § 108(m) (Wear & tear exemption)",
+      statutory: "MTA 2021 § 15(1) (Normal wear & tear exemption)",
     },
     appliances: {
       title: "Geysers, ACs, Fans & Fixtures Functional Check",
@@ -438,12 +453,12 @@ export function printInspectionProtocol({
     keys: {
       title: "Handover of All Key Sets & Gate Remotes",
       desc: "Document receipt of original keys, duplicates, society RFID fobs.",
-      statutory: "Quiet Enjoyment Protection",
+      statutory: "TPA 1882 § 108(c) (Quiet Enjoyment Protection)",
     },
     deposit_receipt: {
       title: "Signed Security Deposit Advance Acknowledgment",
       desc: "Written receipt specifying bank transfer UTR and refund conditions.",
-      statutory: "MTA 2021 § 11 (2-Month deposit cap limit)",
+      statutory: "MTA 2021 § 11(1) (2-Month deposit cap)",
     },
     drainage: {
       title: "Kitchen & Bathroom Plumbing & Drainage Check",
@@ -495,13 +510,13 @@ export function printInspectionProtocol({
     </div>
 
     <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 14px; margin-bottom: 16px; font-size: 9.5pt;">
-      <div><strong>Premises Address:</strong> ${propertyAddress}</div>
-      <div><strong>Tenant (Lessee):</strong> ${tenantName}</div>
-      <div><strong>Landlord / Representative (Lessor):</strong> ${landlordName}</div>
+      <div><strong>Premises Address:</strong> ${escapeHtml(propertyAddress)}</div>
+      <div><strong>Tenant (Lessee):</strong> ${escapeHtml(tenantName)}</div>
+      <div><strong>Landlord / Representative (Lessor):</strong> ${escapeHtml(landlordName)}</div>
     </div>
 
     <div class="notice-box">
-      <strong>Statutory Purpose:</strong> Under Section 108(m) of the Transfer of Property Act 1882 and the Model Tenancy Act 2021, the tenant is exempt from liability for pre-existing structural defects and reasonable wear and tear. This countersigned protocol establishes the documented condition of fixtures and premises upon possession to prevent wrongful deposit forfeiture upon vacation.
+      <strong>Statutory Purpose:</strong> Under Section 15(1) of the Model Tenancy Act, 2021, premises must be kept in as good a condition as at the commencement of the tenancy, except for normal wear and tear. This countersigned protocol establishes the documented condition of fixtures and premises upon possession to prevent wrongful deposit forfeiture upon vacation.
     </div>
 
     <div class="section-title">Handover Verification Checklist</div>
@@ -509,13 +524,13 @@ export function printInspectionProtocol({
 
     <div class="sign-section" style="margin-top: 24px;">
       <div class="sign-box">
-        Tenant Signature & Handover Confirmation<br><br><br>
-        Name: ${tenantName}<br>
+        Tenant Signature &amp; Handover Confirmation<br><br><br>
+        Name: ${escapeHtml(tenantName)}<br>
         Date: ________________________
       </div>
       <div class="sign-box">
         Landlord / Authorized Agent Countersignature<br><br><br>
-        Name: ${landlordName}<br>
+        Name: ${escapeHtml(landlordName)}<br>
         Date: ________________________
       </div>
     </div>

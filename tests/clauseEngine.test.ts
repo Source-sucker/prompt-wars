@@ -92,10 +92,20 @@ describe("Deterministic Clause Engine", () => {
     const citation1 = lookupCitation("security_deposit");
     expect(citation1).not.toBeNull();
     expect(citation1?.law).toBe("Model Tenancy Act, 2021");
-    expect(citation1?.section_ref).toBe("Section 13(1)");
+    expect(citation1?.section_ref).toBe("Section 11(1)");
 
     const citation2 = lookupCitation("unknown_fake_clause_type");
     expect(citation2).toBeNull();
+  });
+
+  it("maps landlord entry citations to verified MTA Section 17(1)", () => {
+    const entryCitation = lookupCitation("landlord_entry");
+    expect(entryCitation).not.toBeNull();
+    expect(entryCitation?.section_ref).toContain("Section 17(1)");
+    expect(entryCitation?.plain_explanation).toContain("twenty-four hours");
+
+    const refundCitation = lookupCitation("return_of_deposit");
+    expect(refundCitation?.section_ref).toBe("Section 11(2)");
   });
 
   it("runs full document analysis pipeline on aggressive sample lease", () => {

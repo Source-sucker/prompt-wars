@@ -47,16 +47,13 @@ describe("Dynamic Document Fact Extraction & Grounded Reasoning", () => {
         clauseLabel: "Security Deposit",
         rawText: "The security deposit shall be Rs. 1,20,000 paid as advance.",
         citation: {
-          id: "MTA-SEC-11-1",
+          clause_type: "security_deposit",
           law: "Model Tenancy Act, 2021",
           section_ref: "Section 11(1)",
-          clause_type: "security_deposit",
-          jurisdiction_scope: "National (Adoptable by States)",
-          last_verified: "2026-03-01",
           plain_explanation: "Security deposit for residential premises cannot exceed two months rent.",
-          full_text: "Security deposit shall not exceed two months' rent.",
-          source_url: "https://mohua.gov.in",
-          verified_by: "Gazette of India",
+          jurisdiction_scope: "National (Adoptable by States)",
+          last_verified: "2026-11-28",
+          source_url: "https://mohua.gov.in/static/uploads/2025/11/0e6aea16d11ed1a622f1de43ff3710b4.pdf",
         },
       },
     ];
@@ -105,6 +102,18 @@ describe("Dynamic Document Fact Extraction & Grounded Reasoning", () => {
 
     expect(res.isRefusal).toBe(true);
     expect(res.answer).toContain("Section 45B does not exist in the Model Tenancy Act, 2021");
-    expect(res.answer).toContain("Section 15(1)");
+    expect(res.answer).toContain("Section 17(1)");
+  });
+
+  it("passes through questions citing genuinely verified sections without refusal", async () => {
+    const res = await askDocumentQuestionWithAI(
+      "What does Section 11(1) of the Model Tenancy Act say about deposits?",
+      []
+    );
+
+    // The verified-section guard must NOT refuse a curated section; with no clauses
+    // loaded, the grounded engine honestly reports it has no document context.
+    expect(res.isRefusal).toBe(false);
+    expect(res.answer).toContain("No relevant clauses were found");
   });
 });

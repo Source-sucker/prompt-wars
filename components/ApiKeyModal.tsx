@@ -83,7 +83,15 @@ export default function ApiKeyModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="apikey-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onClose();
+      }}
+    >
       <div className="relative w-full max-w-lg rounded-3xl bg-[#090d16] border border-slate-800 p-6 shadow-2xl space-y-5">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-slate-800">
@@ -92,7 +100,7 @@ export default function ApiKeyModal({
               <Cpu className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white tracking-tight">
+              <h2 id="apikey-modal-title" className="text-base font-bold text-white tracking-tight">
                 AI Reasoning Engine Settings
               </h2>
               <p className="text-xs text-slate-400">
@@ -102,6 +110,7 @@ export default function ApiKeyModal({
           </div>
           <button
             onClick={onClose}
+            aria-label="Close API key settings"
             className="p-1.5 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
           >
             <X className="w-5 h-5" />
@@ -115,7 +124,7 @@ export default function ApiKeyModal({
             <span>Dual-Architecture Reliability</span>
           </div>
           <p className="text-slate-400 leading-relaxed text-[11px]">
-            VerifiedVakil uses a hybrid architecture: When a valid Gemini key is active, Gemini 3.6 Flash / 2.5 Flash powers real-time multimodal OCR and conversational analysis. If the API is unreachable, our deterministic engine automatically extracts real document figures with zero hallucinations.
+            VerifiedVakil uses a hybrid architecture: When a valid Gemini key is active, the Gemini Flash family (2.5-series) powers real-time multimodal OCR and conversational analysis. If the API is unreachable, our deterministic engine automatically extracts real document figures with zero hallucinations.
           </p>
         </div>
 
@@ -142,6 +151,7 @@ export default function ApiKeyModal({
               setApiKey(e.target.value);
               setTestResult(null);
             }}
+            aria-label="Google Gemini API key"
             placeholder="Paste your Gemini API key (e.g. AIzaSy...)"
             className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-slate-100 placeholder:text-slate-600 focus:outline-none focus:border-cyan-500 font-mono"
           />

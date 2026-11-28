@@ -14,10 +14,8 @@ import {
   Copy,
   Printer,
   Download,
-  Share2,
   ClipboardCheck,
   CheckCircle2,
-  Sparkles,
   ExternalLink,
 } from "lucide-react";
 import { printCounterOfferNotice, printInspectionProtocol } from "@/lib/printUtils";
@@ -70,9 +68,13 @@ export default function CompareView({
   };
 
   const handleCopy = (text: string, key: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 2500);
+    try {
+      navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 2500);
+    } catch {
+      // Clipboard unavailable — ignore.
+    }
   };
 
   // Generate WhatsApp Message text
@@ -119,9 +121,9 @@ Prior to execution, we respectfully propose the following amendments to align th
 ${points}
 
 STATUTORY REFERENCES:
-1. Security Deposit: Under Section 11 of the Model Tenancy Act 2021, the security deposit for residential premises is capped at a maximum of two months' rent to ensure fair liquidity.
-2. Landlord Entry & Privacy: Under Section 15 of the Model Tenancy Act 2021, a minimum of 24 hours prior written or electronic notice is required before inspection, during daytime hours (7:00 AM - 8:00 PM).
-3. Fair Wear & Tear / Painting: Under Section 108(m) of the Transfer of Property Act 1882, the lessee is bound to keep the property in good condition, reasonable wear and tear excepted. Full painting deductions without proof of tenant negligence are non-standard.
+1. Security Deposit: Under Section 11(1) of the Model Tenancy Act 2021, the security deposit for residential premises is capped at a maximum of two months' rent to ensure fair liquidity.
+2. Landlord Entry & Privacy: Under Section 17(1) of the Model Tenancy Act 2021, a minimum of 24 hours prior written or electronic notice is required before inspection, and under Section 17(2) entry is prohibited between sunset and sunrise.
+3. Fair Wear & Tear / Painting: Under Section 15(1) of the Model Tenancy Act 2021, premises must be returned in as good a condition as at commencement except for normal wear and tear; full painting deductions without proof of tenant-caused damage are non-standard.
 4. Termination Notice: Under Section 106 of the Transfer of Property Act 1882, mutual 30 days written notice is standard for residential leases.
 
 We request you to incorporate these balanced amendments into the final execution draft. Please let us know once the revised draft is ready for review and signing.
@@ -484,13 +486,13 @@ Prospective Tenant`;
                     key: "meter_readings",
                     title: "Record Initial Utility Meter Readings",
                     desc: "Photograph electricity (BESCOM/TNEB/BSES) and piped gas/water meters on day 1 with date timestamp.",
-                    statutory: "MTA 2021 Section 12 (Utilities to be charged at actuals)",
+                    statutory: "MTA 2021 Section 20 (Essential supplies must not be withheld)",
                   },
                   {
                     key: "wall_photos",
                     title: "Comprehensive Wall & Ceiling Photolog",
                     desc: "Take high-res photos and video of all existing nail holes, dampness, wall cracks, and paint marks before moving furniture in.",
-                    statutory: "TPA 1882 Section 108(m) (Tenant immune from normal wear & tear)",
+                    statutory: "MTA 2021 Section 15(1) (Tenant immune from normal wear & tear)",
                   },
                   {
                     key: "appliances",
@@ -508,7 +510,7 @@ Prospective Tenant`;
                     key: "deposit_receipt",
                     title: "Security Deposit Bank Transfer & Formal Receipt",
                     desc: "Ensure deposit is paid via traceable NEFT/RTGS with explicit description 'Security Deposit for [Premises]'.",
-                    statutory: "MTA 2021 Section 11 (Refund mandatory within 30 days of vacation)",
+                    statutory: "MTA 2021 Section 11(2) (Refund mandatory on date of vacant possession handover)",
                   },
                   {
                     key: "drainage",
@@ -519,8 +521,18 @@ Prospective Tenant`;
                 ].map((item) => (
                   <div
                     key={item.key}
+                    role="checkbox"
+                    aria-checked={Boolean(inspectionChecked[item.key])}
+                    tabIndex={0}
+                    aria-label={`${item.title}. ${item.statutory}`}
                     onClick={() => toggleInspection(item.key)}
-                    className={`p-3 rounded-xl border cursor-pointer transition-all flex items-start justify-between gap-3 ${
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        toggleInspection(item.key);
+                      }
+                    }}
+                    className={`p-3 rounded-xl border cursor-pointer transition-all flex items-start justify-between gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
                       inspectionChecked[item.key]
                         ? "bg-cyan-950/20 border-cyan-500/40 text-white"
                         : "bg-slate-950/40 border-slate-800 text-slate-400 hover:border-slate-700"

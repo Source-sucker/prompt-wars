@@ -29,9 +29,13 @@ export default function ClauseCard({ clause }: ClauseCardProps) {
     const precedent = clause.precedent ? `Supreme Court in ${clause.precedent.case_title}` : "";
     const legalRef = [statute, precedent].filter(Boolean).join(" and ");
     const text = `Hi, regarding Clause #${clause.clauseNumber} (${clause.title}) in our draft agreement:\n"${clause.rawText}"\n\nI reviewed this clause and would like to request a fair adjustment. ${clause.riskReason ? `Specifically: ${clause.riskReason}. ` : ""}${legalRef ? `Under ${legalRef}, ` : ""}${clause.suggestedAction || "could we please update this clause to reflect standard bilateral terms?"}\n\nThank you!`;
-    navigator.clipboard.writeText(text);
-    setCopiedWhatsApp(true);
-    setTimeout(() => setCopiedWhatsApp(false), 2000);
+    try {
+      navigator.clipboard.writeText(text);
+      setCopiedWhatsApp(true);
+      setTimeout(() => setCopiedWhatsApp(false), 2000);
+    } catch {
+      // Clipboard unavailable (insecure context) — keep UI stable.
+    }
   };
 
   return (

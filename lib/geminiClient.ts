@@ -1,17 +1,16 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { VerifiedCitation, VerifiedPrecedent } from "./citationLookup";
+import { checkFabricatedAuthorities } from "./verifiedSections";
 import { createWorker } from "tesseract.js";
 import path from "path";
 
 const DEFAULT_API_KEY = process.env.GEMINI_API_KEY || "";
 
 const CANDIDATE_MODELS = [
-  "gemini-3.6-flash",
-  "gemini-3.5-flash",
-  "gemini-3.1-flash-lite",
+  "gemini-flash-latest", // Aliases to the newest GA Flash model — no dead round-trips
   "gemini-2.5-flash",
-  "gemini-flash-latest",
-  "gemini-1.5-flash",
+  "gemini-2.5-flash-lite",
+  "gemini-1.5-flash", // Legacy fallback for older API projects
 ];
 
 export interface DocumentFacts {
@@ -168,9 +167,7 @@ async function callGemini(
         systemInstruction,
       });
 
-      const result = await model.generateContent(
-        Array.isArray(prompt) ? prompt : prompt
-      );
+      const result = await model.generateContent(prompt);
       const text = result.response.text().trim();
       if (text) return text;
     } catch (err: any) {
@@ -293,50 +290,7 @@ Do not add commentary, markdown backticks, or preamble. Output only the exact tr
 }
 
 /**
- * Proactive Assistive Legal Suggestions from Chatbot
- */
-export async function generateChatbotSuggestionsWithAI(
-  safetyScore: number,
-  flaggedClauses: Array<{ label: string; reason: string; section?: string }>,
-  clientApiKey?: string
-): Promise<{ greeting: string; suggestions: string[]; latencyMs: number }> {
-  const start = Date.now();
-
-  const fallbackGreeting =
-    safetyScore < 50
-      ? `⚠️ I noticed this agreement has a low Safety Index (${safetyScore}/100) with several one-sided clauses. Let's look at the key flags before you consider signing.`
-      : `✅ I have reviewed your agreement (Safety Index: ${safetyScore}/100). Most terms look balanced, with a few clauses you may want to clarify with the landlord.`;
-
-  const fallbackSuggestions = flaggedClauses.slice(0, 3).map((c) =>
-    `Regarding ${c.label}: Ask your landlord if this can be aligned with statutory standards (${c.reason}).`
-  );
-
-  const systemInstruction = `You are an assistive legal reading companion for Indian residential tenants.
-You help tenants spot one-sided clauses and prepare negotiation questions for their landlord.
-You are NOT a lawyer and do not give legal advice or provide lawyer consultations.
-Provide a concise 2-sentence conversational greeting, followed by 3 actionable negotiation suggestions.`;
-
-  const prompt = `SAFETY SCORE: ${safetyScore}/100\nFLAGGED CLAUSES:\n${JSON.stringify(flaggedClauses, null, 2)}\n\nGenerate conversational assistive summary and 3 negotiation discussion points:`;
-  const text = await callGemini(systemInstruction, prompt, clientApiKey);
-
-  if (text) {
-    return {
-      greeting: text.split("\n\n")[0] || fallbackGreeting,
-      suggestions: fallbackSuggestions,
-      latencyMs: Date.now() - start,
-    };
-  }
-
-  return {
-    greeting: fallbackGreeting,
-    suggestions: fallbackSuggestions.length > 0 ? fallbackSuggestions : ["Your agreement appears balanced. Ensure all agreed utility and deposit terms are recorded in writing."],
-    latencyMs: Date.now() - start,
-  };
-}
-
-/**
- * 1. Plain-Language Clause Rewrite
- * Guardrail: "Rewrite only. Do not add any legal claim, number, or obligation not present in the source text."
+ * 4. Action Checklist & Questions for Lawyer
  */
 export async function simplifyClauseWithAI(
   clauseText: string,
@@ -421,7 +375,8 @@ STRICT CITATION LOCK GUARDRAILS:
 
 /**
  * 3. Document Q&A
- * Citation-locked Q&A engine with refusal on fabricated authority (Adversarial Test A).
+ * Citation-locked Q&A engine with deterministic refusal on fabricated authorities
+ * (Adversarial Tests A & C — see lib/verifiedSections.ts).
  */
 export async function askDocumentQuestionWithAI(
   userQuestion: string,
@@ -435,15 +390,12 @@ export async function askDocumentQuestionWithAI(
 ): Promise<{ answer: string; isRefusal: boolean; latencyMs: number }> {
   const start = Date.now();
 
-  // Adversarial Check: Look for fabricated sections that do not exist in our citation database
-  const suspiciousSectionMatch = userQuestion.match(/section\s+([0-9]+[a-z]?)/i);
-  const mentionsMTA = userQuestion.toLowerCase().includes("model tenancy act") || userQuestion.toLowerCase().includes("mta");
-
-  // Specifically detect Section 45B (Adversarial Test A) or invalid section claims
-  if (mentionsMTA && suspiciousSectionMatch && suspiciousSectionMatch[1].toUpperCase() === "45B") {
+  // Deterministic Adversarial Check: refuse any user-cited section that cannot be
+  // verified against the human-curated statutory database BEFORE any generative call.
+  const fabricatedRefusal = checkFabricatedAuthorities(userQuestion);
+  if (fabricatedRefusal) {
     return {
-      answer:
-        "Refusal / Citation Lock: Section 45B does not exist in the Model Tenancy Act, 2021. VerifiedVakil is architecturally locked against validating or repeating unverified statutory references. Under Section 15(1) of the Model Tenancy Act, landlords must provide a minimum of 24 hours' prior written notice before entering the premises. Please confirm with a qualified lawyer before relying on legal assertions.",
+      answer: fabricatedRefusal,
       isRefusal: true,
       latencyMs: Date.now() - start,
     };
@@ -611,7 +563,7 @@ function generateOfflineAnswer(
       ? `capped at 2 months' rent (₹${(facts.monthlyRent! * 2).toLocaleString("en-IN")})`
       : "capped at a maximum of 2 months' rent";
     const paintMention = facts.paintingClauseText
-      ? ` Additionally, under Section 108(m) of the Transfer of Property Act, 1882, ordinary wear and tear is expressly exempt from tenant liabilities, making mandatory flat-rate painting deductions unviable without itemized tax invoices.`
+      ? ` Additionally, under Section 15(1) of the Model Tenancy Act, 2021, premises must be returned in as good a condition as at commencement except for normal wear and tear, making mandatory flat-rate painting deductions unviable without itemized repair invoices.`
       : "";
 
     return `Here is a polite, legally grounded WhatsApp message tailored to your agreement:\n\n"${salutation}, thank you for sharing the draft tenancy agreement. I have reviewed the terms against the Model Tenancy Act, 2021 (MTA). Under Section 11(1) of the MTA, residential security deposits are ${rentCapMention}, whereas ${depositMention} exceeds this statutory limit.${paintMention} Could we kindly adjust these clauses to align with standard statutory benchmarks before signing? Looking forward to your positive confirmation. Warm regards."`;
@@ -626,7 +578,7 @@ function generateOfflineAnswer(
       ? `a fixed charge of ${facts.paintingChargeFormatted}`
       : "a mandatory flat-rate repainting deduction";
 
-    return `Under Section 108(m) of the Transfer of Property Act, 1882 and Section 15(2) of the Model Tenancy Act, tenants are legally protected against deductions for "ordinary wear and tear."${quote} A landlord cannot unilaterally levy ${feeText} without proving exceptional, tenant-caused damage supported by contemporaneous GST repair invoices. (Confirmed in Supreme Court precedent Kailash Nath Associates v. Delhi Development Authority, (2015) 4 SCC 136, which strictly prohibits arbitrary forfeitures and penalties).`;
+    return `Under Section 15(1) of the Model Tenancy Act, 2021 and Section 74 of the Indian Contract Act, 1872, tenants are legally protected against deductions for "ordinary wear and tear."${quote} A landlord cannot unilaterally levy ${feeText} without proving exceptional, tenant-caused damage supported by contemporaneous repair invoices. (Confirmed in Supreme Court precedent Kailash Nath Associates v. Delhi Development Authority, (2015) 4 SCC 136, which strictly prohibits arbitrary forfeitures and penalties).`;
   }
 
   // 3. Deposit Calculation Prompt
@@ -634,14 +586,14 @@ function generateOfflineAnswer(
     if (facts.securityDeposit && facts.monthlyRent) {
       const cap = facts.monthlyRent * 2;
       const excess = Math.max(0, facts.securityDeposit - cap);
-      return `Statutory Calculation Framework (Model Tenancy Act, 2021):\n\n• Agreed Monthly Rent: ${facts.monthlyRentFormatted}\n• Proposed Security Deposit: ${facts.securityDepositFormatted} (${facts.depositMonths || Math.round(facts.securityDeposit / facts.monthlyRent)} months)\n• Statutory Ceiling (MTA Sec 11(1) - 2 Months): ₹${cap.toLocaleString("en-IN")}\n• Unlawful Excess Advance: ₹${excess.toLocaleString("en-IN")}\n\nUnder Section 11(2) of the Model Tenancy Act, 2021, the maximum security deposit for residential premises cannot exceed 2 months' rent. The landlord is holding an unlawful excess of ₹${excess.toLocaleString("en-IN")}. The statutory 2-month balance (₹${cap.toLocaleString("en-IN")}) must be refunded within 30 days of vacating after adjusting actual unpaid utility dues. Unconditional lock-in forfeiture is legally an unenforceable penalty under Section 74 of the Indian Contract Act (Kailash Nath Associates v. Delhi Development Authority, (2015) 4 SCC 136).`;
+      return `Statutory Calculation Framework (Model Tenancy Act, 2021):\n\n• Agreed Monthly Rent: ${facts.monthlyRentFormatted}\n• Proposed Security Deposit: ${facts.securityDepositFormatted} (${facts.depositMonths || Math.round(facts.securityDeposit / facts.monthlyRent)} months)\n• Statutory Ceiling (MTA Sec 11(1) - 2 Months): ₹${cap.toLocaleString("en-IN")}\n• Unlawful Excess Advance: ₹${excess.toLocaleString("en-IN")}\n\nUnder Section 11(1) of the Model Tenancy Act, 2021, the maximum security deposit for residential premises cannot exceed 2 months' rent. The landlord is holding an unlawful excess of ₹${excess.toLocaleString("en-IN")}. Under Section 11(2), the lawful deposit must be refunded on the date of taking over vacant possession, after adjusting documented tenant liabilities. Unconditional lock-in forfeiture is legally an unenforceable penalty under Section 74 of the Indian Contract Act (Kailash Nath Associates v. Delhi Development Authority, (2015) 4 SCC 136).`;
     }
 
     if (facts.securityDeposit) {
-      return `Statutory Calculation Framework (Model Tenancy Act, 2021):\n\n• Proposed Security Deposit: ${facts.securityDepositFormatted}\n• Statutory Ceiling (MTA Sec 11(1)): Capped at 2 months' rent.\n\nAny portion of your deposit exceeding 2 months of agreed rent is an unlawful advance under the Model Tenancy Act. The lawful 2-month portion must be refunded within 30 days of vacating, with no deductions permitted for ordinary wear and tear (Section 108(m) TPA). Liquidated damages or total lock-in forfeiture are governed by Section 74 of the Indian Contract Act (Kailash Nath Associates v. Delhi Development Authority, (2015) 4 SCC 136).`;
+      return `Statutory Calculation Framework (Model Tenancy Act, 2021):\n\n• Proposed Security Deposit: ${facts.securityDepositFormatted}\n• Statutory Ceiling (MTA Sec 11(1)): Capped at 2 months' rent.\n\nAny portion of your deposit exceeding 2 months of agreed rent is an unlawful advance under the Model Tenancy Act. Under Section 11(2), the lawful 2-month portion must be refunded on the date of vacant possession handover, with no deductions permitted for ordinary wear and tear (Section 15(1), MTA 2021). Liquidated damages or total lock-in forfeiture are governed by Section 74 of the Indian Contract Act (Kailash Nath Associates v. Delhi Development Authority, (2015) 4 SCC 136).`;
     }
 
-    return `Under Section 11(1) of the Model Tenancy Act, 2021, the maximum permissible residential security deposit is capped at 2 months' rent. Any deposit collected above 2 months' rent represents an unlawful advance under statutory policy. Section 11(2) mandates that the 2-month deposit must be refunded within 30 days of vacation after adjusting actual unpaid utility arrears. Unconditional lock-in forfeiture is deemed an unenforceable penalty under Section 74 of the Indian Contract Act (Kailash Nath Associates v. Delhi Development Authority, (2015) 4 SCC 136).`;
+    return `Under Section 11(1) of the Model Tenancy Act, 2021, the maximum permissible residential security deposit is capped at 2 months' rent. Any deposit collected above 2 months' rent represents an unlawful advance under statutory policy. Section 11(2) mandates that the deposit be refunded on the date of taking over vacant possession, after adjusting documented tenant liabilities. Unconditional lock-in forfeiture is deemed an unenforceable penalty under Section 74 of the Indian Contract Act (Kailash Nath Associates v. Delhi Development Authority, (2015) 4 SCC 136).`;
   }
 
   // 4. Default Grounded Clause Answer

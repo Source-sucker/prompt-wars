@@ -3,6 +3,22 @@ import { analyzeDocument, AnalyzedClause } from "@/lib/clauseEngine";
 import fs from "fs";
 import path from "path";
 
+const MAX_USER_TEXT_CHARS = 100_000;
+
+/** The statutory fair-lease baseline is immutable — read it once per lambda instance. */
+let cachedBaseline: string | null = null;
+function getBaselineText(): string {
+  if (cachedBaseline) return cachedBaseline;
+  try {
+    const filePath = path.join(process.cwd(), "public", "sample-docs", "sample-lease-fair.txt");
+    cachedBaseline = fs.readFileSync(filePath, "utf-8");
+  } catch {
+    cachedBaseline =
+      "Standard 11 month agreement. Security deposit 2 months. Notice period 30 days. Inspection 24h notice.";
+  }
+  return cachedBaseline;
+}
+
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
@@ -15,19 +31,16 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (userText.length > MAX_USER_TEXT_CHARS) {
+      return NextResponse.json(
+        { error: "Document too large for comparison. Limit is 100,000 characters." },
+        { status: 413 }
+      );
+    }
+
     // If baselineText is not provided, load the standard fair lease
     if (!baselineText) {
-      try {
-        const filePath = path.join(
-          process.cwd(),
-          "public",
-          "sample-docs",
-          "sample-lease-fair.txt"
-        );
-        baselineText = fs.readFileSync(filePath, "utf-8");
-      } catch (err) {
-        baselineText = "Standard 11 month agreement. Security deposit 2 months. Notice period 30 days. Inspection 24h notice.";
-      }
+      baselineText = getBaselineText();
     }
 
     const userAnalysis = analyzeDocument(userText);
@@ -62,12 +75,12 @@ export async function POST(req: NextRequest) {
           ? `${userDeposit.extractedValues.depositMonths} months rent`
           : "Not specified",
         baselineValue: baseDeposit?.extractedValues.depositMonths
-          ? `${baseDeposit.extractedValues.depositMonths} months rent (MTA §13 Cap)`
+          ? `${baseDeposit.extractedValues.depositMonths} months rent (MTA §11(1) Cap)`
           : "2 months rent",
         isFavorableToTenant:
           (userDeposit?.extractedValues.depositMonths || 10) <= 2,
         userRisk: userDeposit?.riskLevel || "STANDARD_RISK",
-        statutoryStandard: "Max 2 months for residential (MTA §13)",
+        statutoryStandard: "Max 2 months for residential (MTA §11(1))",
       },
       {
         feature: "Notice Period",
@@ -96,7 +109,7 @@ export async function POST(req: NextRequest) {
         isFavorableToTenant:
           (userEntry?.extractedValues.entryNoticeHours || 0) >= 24,
         userRisk: userEntry?.riskLevel || "STANDARD_RISK",
-        statutoryStandard: "Minimum 24 hours written notice (MTA §15)",
+        statutoryStandard: "Minimum 24 hours written/electronic notice (MTA §17(1))",
       },
       {
         feature: "Lock-in Period",

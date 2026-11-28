@@ -107,15 +107,15 @@
     {
       "id": "wear_and_tear_statute",
       "clause_type": "painting_charges",
-      "case_title": "Statutory Principle: Section 108(m) Reasonable Wear & Tear",
+      "case_title": "Statutory Principle: MTA Section 15(1) Normal Wear & Tear",
       "court": "Statutory Law & High Court Consensus",
-      "citation": "Transfer of Property Act, 1882 — Section 108(m)",
-      "year": 1882,
-      "statute_ref": "Transfer of Property Act, 1882 — Section 108(m)",
-      "key_principle": "A tenant is bound to restore the property in as good a condition as received, subject only to reasonable wear and tear and damage by act of God. Automatic deductions of full painting costs without accounting for natural weathering are legally unsupportable.",
-      "tenant_benefit": "Rebuts arbitrary deductions of 1 month's rent for painting when walls only exhibit ordinary aging over 11 months of normal occupancy.",
-      "discussion_phrase": "Under Section 108(m) of TPA, tenants are exempt from costs resulting from normal wear and tear; painting charges cannot be arbitrarily deducted without itemized damage invoices.",
-      "source_url": "https://www.indiacode.nic.in/handle/123456789/2338"
+      "citation": "Model Tenancy Act, 2021 — Section 15(1)",
+      "year": 2021,
+      "statute_ref": "Model Tenancy Act, 2021 — Section 15(1)",
+      "key_principle": "Premises must be kept in as good a condition as at the commencement of the tenancy, except for normal wear and tear. Automatic deductions of full painting costs without accounting for natural weathering are legally unsupportable.",
+      "tenant_benefit": "Rebuts arbitrary deductions for painting when walls only exhibit ordinary aging over 11 months of normal occupancy.",
+      "discussion_phrase": "Under Section 15(1) of the Model Tenancy Act, 2021, tenants are exempt from costs resulting from normal wear and tear; painting charges cannot be arbitrarily deducted without itemized damage invoices.",
+      "source_url": "https://mohua.gov.in/static/uploads/2025/11/0e6aea16d11ed1a622f1de43ff3710b4.pdf"
     },
     {
       "id": "mta_repairs_division",
